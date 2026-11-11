@@ -1,0 +1,60 @@
+{
+  "created_at": "2026-11-11T13:26:19+00:00",
+  "medcrypt_protocol_version": 2,
+  "dataset": "synthetic phantoms n=20 size=1024 (bukan citra pasien)",
+  "seed": 2026,
+  "payload_sizes": [
+    256,
+    1024,
+    4096
+  ],
+  "include_max_payload": true,
+  "kdf_profile": "argon2id-19MiB-t2-p1",
+  "detection_thresholds": {
+    "chi2_p_prefix_max": 0.95,
+    "rs_estimated_rate": 0.05
+  },
+  "tamper_payload_bytes": 1024,
+  "rq5_model_run": false,
+  "configurations": {
+    "A": "Seluruh citra, sekuensial",
+    "B": "Seluruh citra, acak berbasis kunci",
+    "C": "RONI threshold gelap (naif), acak",
+    "D": "RONI anatomi MedCrypt, acak"
+  },
+  "image_count": 20,
+  "image_ids": [
+    "phantom_002026",
+    "phantom_002027",
+    "phantom_002028",
+    "phantom_002029",
+    "phantom_002030",
+    "phantom_002031",
+    "phantom_002032",
+    "phantom_002033",
+    "phantom_002034",
+    "phantom_002035",
+    "phantom_002036",
+    "phantom_002037",
+    "phantom_002038",
+    "phantom_002039",
+    "phantom_002040",
+    "phantom_002041",
+    "phantom_002042",
+    "phantom_002043",
+    "phantom_002044",
+    "phantom_002045"
+  ],
+  "versions": {
+    "python": "3.14.0",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "Pillow": "13.0.0",
+    "scikit-image": "0.26.0",
+    "cryptography": "50.0.2",
+    "argon2-cffi": "25.1.0",
+    "pydicom": "3.0.2"
+  },
+  "note": "Salt dan nonce dibangkitkan acak pada setiap penyisipan, sehingga posisi bit berbeda antar-eksekusi; seed mengendalikan pengambilan sampel, isi payload, dan derau uji."
+}
