@@ -1,10 +1,10 @@
 rq,criterion,status,measured
 RQ1,MSE ROI = 0 pada 100% citra (konfigurasi D),pass,80/80 penyisipan dengan ROI identik
-RQ2,PSNR > 50 dB dan SSIM >= 0.999 pada payload 1024 B,pass,"PSNR min 71.91 dB, SSIM min 0.999933, 20/20 citra memiliki kapasitas cukup"
+RQ2,PSNR > 50 dB dan SSIM >= 0.999 pada payload 1024 B,pass,"PSNR min 71.92 dB, SSIM min 0.999933, 20/20 citra memiliki kapasitas cukup"
 RQ3,AUC D < AUC A (chi2_p_full),fail,"256 B: A=0.500, D=0.500; 1024 B: A=0.500, D=0.500; 4096 B: A=0.500, D=0.500"
 RQ3,AUC D < AUC A (chi2_p_prefix_max),fail,"256 B: A=0.500, D=0.500; 1024 B: A=1.000, D=0.500; 4096 B: A=1.000, D=0.500"
-RQ3,AUC D < AUC A (rs_estimated_rate),fail,"256 B: A=0.637, D=0.655; 1024 B: A=0.885, D=0.902; 4096 B: A=1.000, D=1.000"
-RQ3,AUC D < AUC A (rs_asymmetry),fail,"256 B: A=0.637, D=0.655; 1024 B: A=0.885, D=0.902; 4096 B: A=1.000, D=1.000"
+RQ3,AUC D < AUC A (rs_estimated_rate),fail,"256 B: A=0.637, D=0.667; 1024 B: A=0.875, D=0.907; 4096 B: A=1.000, D=1.000"
+RQ3,AUC D < AUC A (rs_asymmetry),fail,"256 B: A=0.637, D=0.667; 1024 B: A=0.873, D=0.907; 4096 B: A=1.000, D=1.000"
 RQ4,"Manipulasi (piksel ROI, bit body, pindah payload, password salah) ditolak 100%",pass,140/140 percobaan ditolak
 RQ4,"Kerusakan (JPEG, resize, noise, crop) terdeteksi 100%",pass,100/100 percobaan ditolak
 RQ5,Fidelitas diagnostik model pretrained,not_evaluated,model tidak dijalankan

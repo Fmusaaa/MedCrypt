@@ -38,7 +38,7 @@ Streamlit's `AppTest` emits its usual bare-mode `ScriptRunContext` warnings; no 
 
 ## Executed experiments
 
-- `python -m evaluation.run_protocol --synthetic 20 --size 1024 --seed 2026 --out results/synthetic_phantoms` — completed in 149 s; results in `docs/EVALUATION_PROTOCOL.md` §3.
+- `python -m evaluation.run_protocol --synthetic 20 --size 1024 --seed 2026 --out results/synthetic_phantoms` — completed (first run 149 s; re-run 2026-11-11T17:06Z with the same pass/fail outcome); results in `docs/EVALUATION_PROTOCOL.md` §3.
 - Timing check (5 × 1024² phantoms, standard KDF): encode 0.043 s, decode 0.042 s median, excluding KDF (0.088 s).
 
 ## Not yet validated
