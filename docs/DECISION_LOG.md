@@ -176,3 +176,18 @@ ADR-001 to ADR-006 remain the history of v1. ADR-002 (header layout and password
 **Decision.** Four configurations A–D implemented through the same encode/decode code path using mask-mode and sequential flags in the header. Payloads in the protocol are random bytes (no patient data). Steganalysis uses chi-square (full and raster-prefix) and RS (rate and asymmetry); AUC by Mann–Whitney U with p-values rounded to 6 decimals. RQ5 uses torchxrayvision as an optional dependency. Only CSV/JSON and figures are written.
 
 **Consequences.** Results are re-runnable from one command (`python -m evaluation.run_protocol`). Salt and nonce stay truly random per embedding, so bit positions differ between runs; the seed controls sampling, payload content and tamper choices.
+
+## ADR-013: Web application with FastAPI and React alongside Streamlit
+
+**Status:** Accepted · **Date:** 2026-11-27
+
+**Context.** The Streamlit prototype is enough for a demo but limits the presentation (layout, multi-step flow, image comparison) wanted for the UAS demo and the journal's supplementary material.
+
+**Decision.** Add `web/`: a FastAPI JSON API that calls the existing `services/` (the protocol stays in one Python implementation, covered by the same tests) and a React + TypeScript + Vite + Tailwind single-page app built to `web/frontend/dist` and served by the same process on 127.0.0.1 (`python -m web`). No cryptography is reimplemented in the browser. Transport choices that preserve the no-persistence rule:
+
+- Files are sent as base64 inside JSON, because Starlette spools multipart uploads larger than 1 MB to a temporary file on disk.
+- Requests are stateless; results and images live only in React state and are dropped by "Hapus sesi" or a reload. Nothing uses localStorage or cookies.
+- Bodies are capped at 120 MB (files 40 MB) before reading, at most two KDF/encode/evaluate operations run at once, access logs are off, `Cache-Control: no-store` on every API response, and a strict CSP (`script-src 'self'`).
+- FastAPI's default 422 body echoes the submitted input; it is replaced by a message that lists field names only, so a password is never reflected.
+
+**Consequences.** Two UIs share one engine; Streamlit stays for quick checks. Node.js is needed only to build the frontend. The server is a local prototype and must not be exposed publicly: the decode endpoint lets anyone who can reach it test passwords, slowed only by Argon2id cost and the two-slot limit.

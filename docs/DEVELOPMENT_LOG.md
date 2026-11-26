@@ -1,5 +1,12 @@
 # MedCrypt Development Log
 
+## 2026-11-27 — Web application (ADR-013)
+
+- Added `web/`: FastAPI API (`api.py`, `schemas.py`, `imaging.py`, `python -m web`) over the existing services, and a React + TypeScript + Vite + Tailwind frontend (`web/frontend/`) with Beranda, Encode (4-step), Decode (report view), Evaluasi (charts, CSV export) and Metode pages.
+- Security choices: base64-in-JSON uploads (no multipart temp files), 120 MB body cap, two-slot concurrency gate, generic validation errors that never echo the password, no access logs, `no-store`, strict CSP, 127.0.0.1 binding.
+- Tests: `tests/test_web_api.py` (11) added; full suite 124 passed. Frontend `npm run build` passes (TypeScript strict). Verified in the browser: phantom encode (0 ROI pixels changed), difference map, DICOM decode with identity recovery, wrong-password rejection, evaluation charts, and a 375 px layout with no horizontal scroll.
+- Streamlit UI kept as an alternative.
+
 ## 2026-11-12 — Manuscript draft v0.1
 
 - Added `paper/naskah_medcrypt_v2.md` (Indonesian, IMRaD, English abstract) and its pandoc export `paper/naskah_medcrypt_v2.docx`.

@@ -19,6 +19,20 @@ Anatomy-aware encrypt-then-embed steganography for chest radiographs: a radiolog
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.lock
+```
+
+**Web app (recommended).** Build the frontend once (Node.js 20+), then start the local server and open http://127.0.0.1:8000:
+
+```bash
+cd web/frontend && npm ci && npm run build && cd ../..
+python -m web
+```
+
+During frontend development, run `python -m web` and `npm run dev` (in `web/frontend`) together; Vite proxies `/api` to port 8000.
+
+**Streamlit (alternative UI):**
+
+```bash
 streamlit run app.py
 ```
 
@@ -36,6 +50,8 @@ python -m evaluation.run_protocol --synthetic 20 --size 1024 --out results/synth
 
 ## Using the app
 
+The web app has the pages Beranda, Encode, Decode, Evaluasi and Metode; the Streamlit app offers the same workflow:
+
 1. **Encode:** choose the synthetic chest phantom, the synthetic DICOM phantom, or upload a lossless image/DICOM. Check the mask overlay (green ROI, blue RONI, orange markers), fill in the expertise form, set a password of at least 12 characters, approve the mask, and download the stego PNG/DICOM.
 2. **Decode:** upload the unchanged stego PNG/DICOM and enter the password.
 3. **Analisis citra:** original, stego, difference map, overlay, and all measured metrics.
@@ -44,7 +60,7 @@ python -m evaluation.run_protocol --synthetic 20 --size 1024 --out results/synth
 ## Documentation
 
 - [Development contract](AGENTS.md) · [PRD](PRD%20MedCrypt%20v2.md)
-- [Architecture](docs/SYSTEM_ARCHITECTURE.md) · [Algorithm specification](docs/ALGORITHM_SPECIFICATION.md)
+- [Architecture and web API](docs/SYSTEM_ARCHITECTURE.md) · [Algorithm specification](docs/ALGORITHM_SPECIFICATION.md)
 - [Evaluation protocol and results](docs/EVALUATION_PROTOCOL.md) · [Test report](docs/TEST_REPORT.md)
 - [Decision log](docs/DECISION_LOG.md) · [Security model](docs/SECURITY_MODEL.md) · [Roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Development log](docs/DEVELOPMENT_LOG.md)
 

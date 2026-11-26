@@ -9,6 +9,21 @@ MedCrypt v2 is a local, session-only Streamlit prototype with a reproducible eva
 
 ## Component model
 
+Two user interfaces share one engine:
+
+```text
+Browser (React SPA, web/frontend)          Streamlit (app.py)
+        │  JSON over HTTP, 127.0.0.1                │  in-process
+        ▼                                           │
+web/api.py (FastAPI, stateless)                     │
+  /api/meta · /api/samples/{png,dicom}              │
+  /api/inspect · /api/encode · /api/decode          │
+  /api/evaluate                                     │
+        └──────────────────┬────────────────────────┘
+                           ▼
+                      services/ → core/ , evaluation/
+```
+
 ```text
 app.py (Streamlit: Dashboard · Encode · Decode · Analisis citra · Evaluasi)
   ├── components/      sidebar + disclaimer, expertise form, image/mask overlay, comparison panels
@@ -33,6 +48,21 @@ evaluation/
 ```
 
 The PRD lists `crypto.py`, `roi.py`, `stego.py`, `dicom_io.py`, `metrics.py`. They map to `core/encryption.py` + `core/key_derivation.py`, `core/roi.py`, `core/steganography.py` + `core/permutation.py`, `services/dicom_io.py` and `evaluation/metrics.py`.
+
+## Web application (ADR-013)
+
+`python -m web` starts uvicorn on 127.0.0.1:8000 and serves the API plus the built React app (`web/frontend/dist`). The React pages are Beranda, Encode (choose image → review mask → expertise form → result), Decode, Evaluasi, and Metode. The frontend only presents; every mask, key, cipher and metric is computed by the Python services.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/meta` | Protocol constants and form choices |
+| `GET /api/samples/{png,dicom}?seed=` | Synthetic phantom (8-bit PNG or 12-bit DICOM) |
+| `POST /api/inspect` | Image info, mask statistics, capacity, preview and overlay PNGs, DICOM form defaults |
+| `POST /api/encode` | Stego file (base64), measured metrics, original/stego/difference/overlay previews |
+| `POST /api/decode` | Expertise, original DICOM identity, timings |
+| `POST /api/evaluate` | Protocol A–D on phantoms or uploaded files; acceptance, summary, tamper rows, CSV/JSON |
+
+Transport rules: files are base64 inside JSON (no multipart temp files); bodies over 120 MB are rejected before reading; at most two KDF-heavy operations run at once; validation errors list field names only; every authentication failure returns HTTP 400 `authentication_failed` with the fixed message; responses carry `Cache-Control: no-store` and a strict CSP. Display previews are reduced to at most 1024 px per side, and the difference map uses block-max reduction so a single changed pixel stays visible.
 
 ## Security boundary
 

@@ -1,7 +1,7 @@
 # MedCrypt Test Report
 
 **Status:** Executed for protocol v2.  
-**Last updated:** 2026-11-11
+**Last updated:** 2026-11-27
 
 ## Environment
 
@@ -11,10 +11,10 @@
 ## Automated test result
 
 ```text
-$ .venv/bin/python -m pytest -q
-........................................................................ [ 63%]
-.........................................                                [100%]
-113 passed in 10.26s
+$ .venv/bin/python -m pytest -q -W ignore::DeprecationWarning
+........................................................................ [ 58%]
+....................................................                     [100%]
+124 passed in 13.93s
 ```
 
 Streamlit's `AppTest` emits its usual bare-mode `ScriptRunContext` warnings; no application exception was reported.
@@ -34,7 +34,15 @@ Streamlit's `AppTest` emits its usual bare-mode `ScriptRunContext` warnings; no 
 | `test_metrics.py` | 6 | PSNR/MSE/SSIM values; ROI-restricted metrics; RS estimate within ±0.06 of 25 %/50 % and monotonic asymmetry; chi-square detects full and sequential embedding; ROC AUC; RQ5 comparison |
 | `test_protocol.py` | 6 | tamper suite rejects every attack; all configurations measured, D has ROI MSE 0, A at max touches the ROI; acceptance and manifest; outputs contain no images; CLI; folder loading and reproducible NIH sampling (PA only, one image per patient) |
 | `test_demo_service.py` | 2 | phantom determinism, capacity, 16-bit phantom consistency |
+| `test_web_api.py` | 11 | meta; inspect (mask, capacity formula, previews); encode→decode round trip with ROI unchanged; wrong password and ROI tamper give an identical 400 response with no data; cover image and JPEG rejected; approval, password and field validation; validation errors never echo the password; malformed base64 and oversized bodies (413); DICOM sample de-identified and identity recovered; security headers and unknown routes; evaluation endpoint |
 | `test_app.py` | 8 | every page renders with the disclaimer; Encode form embeds a phantom with 0 ROI changes and keeps no password in session state; clearing the session; missing approval is refused; Evaluation page runs the protocol |
+
+## Web frontend
+
+- `cd web/frontend && npm run build` → `tsc -b` (strict) and `vite build` succeed.
+- Manual browser check (built-in browser, `python -m web`): home page; Encode with the PNG phantom (mask review, form, result with 0 ROI pixels changed, PSNR 71.11 dB, difference map outside the body only); Decode of a synthetic DICOM stego (wrong password rejected with the generic message, correct password shows the report and the original DICOM identity); Evaluasi with 4 phantoms (acceptance cards, four charts, tamper table, CSV export buttons); Metode at 375 px width with no horizontal scroll. The only console error was the expected HTTP 400 from the wrong-password attempt.
+
+The `DeprecationWarning` filter hides Starlette's notice that its TestClient prefers `httpx2`; it does not affect results.
 
 ## Executed experiments
 

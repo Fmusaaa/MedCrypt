@@ -26,6 +26,10 @@ Password strength remains essential: a weak password can be guessed offline from
 - DICOM de-identification removes direct identifier tags only. UIDs and dates are not remapped, private tags are removed, burned-in pixel text is not removed.
 - Not a medical device, not integrated with PACS or SATUSEHAT, and not a key-management or access-control system.
 
+## Web server boundary
+
+The FastAPI server binds to 127.0.0.1 by default and is a local prototype, not a public service. Anyone who can reach `/api/decode` can try passwords against a stego file they hold, slowed only by Argon2id and a two-slot concurrency limit; exposing it on a network would need authentication and rate limiting that are out of scope. The server keeps no state between requests, writes nothing to disk, logs no request bodies (access logs are off), never echoes submitted values in validation errors, and sends a strict Content-Security-Policy. The browser keeps results only in page memory.
+
 ## Data handling
 
-No password, plaintext, key, payload or image is written to disk or logged by the application. Session state holds only the last cover/stego images, mask and metrics, and is cleared by "Hapus sesi lokal". The evaluation CLI writes measurements and figures only, using random payload bytes. Only public de-identified datasets and synthetic phantoms may be used.
+No password, plaintext, key, payload or image is written to disk or logged by the application. Session state holds only the last cover/stego images, mask and metrics, and is cleared by "Hapus sesi lokal" (Streamlit) or "Hapus sesi" / a page reload (web app). The evaluation CLI writes measurements and figures only, using random payload bytes. Only public de-identified datasets and synthetic phantoms may be used.

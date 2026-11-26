@@ -15,7 +15,7 @@
 ## Approved stack
 
 - Python 3.11+ (tested with the project `.venv`; exact versions in `requirements.lock`).
-- Streamlit for the prototype UI.
+- Web app: FastAPI + uvicorn JSON API (`web/`) with a React + TypeScript + Vite + Tailwind frontend (`web/frontend/`), served locally on 127.0.0.1. Streamlit (`app.py`) remains as an alternative UI.
 - NumPy, SciPy (`ndimage` labelling/filling/dilation) and Pillow for image handling.
 - `pydicom` for DICOM read/write.
 - `cryptography` (AES-GCM, HKDF) and `argon2-cffi` (Argon2id).
@@ -40,6 +40,7 @@ Any change to these rules requires a new ADR in `docs/DECISION_LOG.md`, a protoc
 - `services/` orchestrates workflows (`encode_service`, `decode_service`, `image_service`, `dicom_io`, `evaluation_service`, `demo_service`) and turns low-level failures into safe domain errors.
 - `evaluation/` computes metrics, steganalysis and the batch protocol only from actual images and timings.
 - `components/` contains presentation helpers only; no cryptographic or persistence logic.
+- `web/api.py` is a stateless transport layer over `services/`: files travel as base64 JSON (no multipart spooling to disk), request bodies are capped, KDF-heavy work is bounded by a semaphore, validation errors never echo submitted values, and all state lives in the browser tab's memory. `web/frontend/` holds presentation only; no cryptography runs in the browser.
 - `app.py` is a thin Streamlit composition layer. Session state is transient and never holds passwords, plaintext or keys; "Hapus sesi lokal" clears it.
 - Images are decoded in memory. The evaluation CLI writes only measurement CSV/JSON and figures, never images, payloads or patient data.
 
@@ -53,7 +54,7 @@ Any change to these rules requires a new ADR in `docs/DECISION_LOG.md`, a protoc
 
 ## Testing requirements
 
-- Unit tests for KDF/encryption, header parsing, Otsu/mask stability, permutation, LSB round-trips (8/16-bit), fingerprint, capacity boundaries, DICOM I/O, metrics, steganalysis, the protocol and the UI.
+- Unit tests for KDF/encryption, header parsing, Otsu/mask stability, permutation, LSB round-trips (8/16-bit), fingerprint, capacity boundaries, DICOM I/O, metrics, steganalysis, the protocol, the web API (`tests/test_web_api.py`) and the Streamlit UI. The frontend must pass `npm run build` (TypeScript strict).
 - Negative tests for wrong passwords, malformed headers, corrupted bodies, ROI/RONI pixel changes, transplanted payloads, JPEG/resize/crop/noise, insufficient capacity, JPEG input and invalid expertise fields.
 - Never claim a test passed until it has run; record commands and outcomes in `docs/TEST_REPORT.md`.
 

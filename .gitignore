@@ -6,3 +6,7 @@ backup/
 # Datasets are never committed (licence and privacy); keep them under data/.
 data/
 *.dcm
+# Web frontend
+web/frontend/node_modules/
+web/frontend/dist/
+web/frontend/*.tsbuildinfo
